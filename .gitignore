@@ -1,0 +1,10 @@
+# .gitignore
+.env
+node_modules/
+dist/
+.vscode/
+
+# generated outputs
+figma.json
+output.css
+output.html
