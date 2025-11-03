@@ -46,8 +46,6 @@ export function nodeToCSS(
     styles.push(`padding: ${paddingTop}px ${paddingRight}px ${paddingBottom}px ${paddingLeft}px;
   gap: ${gap}px;`);
 
-    styles.push(`box-sizing: border-box;`);
-
     let width: string;
     let height: string;
 
@@ -67,31 +65,25 @@ export function nodeToCSS(
       height = `${bb.height}px`;
     }
 
-    // The height in absoluteBoundingBox includes innerbox + padding, but not borders
-    // Since border-box is used, to guarantee the fixed widht/height of the innerbox, add borders to the total size
-    const borderWeight = node.strokeWeight ?? 0;
+    // The height in absoluteBoundingBox includes innerbox + padding
     if (node.primaryAxisSizingMode === "FIXED") {
       if (isVertical) {
-        height = `${bb.height + borderWeight * 2}px`;
+        height = `${bb.height - paddingBottom - paddingTop}px`;
       } else if (!isVertical) {
-        width = `${bb.width + borderWeight * 2}px`;
+        width = `${bb.width - paddingLeft - paddingRight}px`;
       }
     }
 
     if (node.counterAxisSizingMode === "FIXED") {
       if (isVertical) {
-        width = `${bb.width + borderWeight * 2}px`;
+        width = `${bb.width - paddingLeft - paddingRight}px`;
       } else if (!isVertical) {
-        height = `${bb.height + borderWeight * 2}px`;
+        height = `${bb.height - paddingBottom - paddingTop}px`;
       }
     }
 
+    // Deal with borders
     addBorderWithCollapse(node, previousSibling, styles);
-
-    // If stacked, only need to add one border to the total
-    if (node.removeTopBorder) {
-      height = `${bb.height + borderWeight}px`;
-    }
 
     const parentIsFlex = parent?.type !== "TEXT" && parent?.layoutMode;
     if (!parentIsFlex) {
